@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fancy Fonts Pro | Aesthetic Bio Generator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #8b5cf6;
+            --secondary: #d946ef;
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+            --gradient: linear-gradient(135deg, #8b5cf6 0%, #d946ef 100%);
+        }
+
+        * { box-sizing: border-box; transition: all 0.2s ease; }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .app-container {
+            max-width: 500px;
+            width: 100%;
+            margin-top: 50px;
+        }
+
+        header { text-align: center; margin-bottom: 40px; }
+
+        h1 {
+            font-size: 2.5rem;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 0;
+            font-weight: 700;
+        }
+
+        header p { color: var(--text-dim); font-size: 1rem; margin-top: 10px; }
+
+        .input-wrapper {
+            position: relative;
+            background: var(--card-bg);
+            padding: 5px;
+            border-radius: 16px;
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.2);
+            margin-bottom: 30px;
+        }
+
+        textarea {
+            width: 100%;
+            background: transparent;
+            border: none;
+            color: white;
+            padding: 20px;
+            font-size: 1.2rem;
+            outline: none;
+            resize: none;
+            min-height: 120px;
+            font-family: inherit;
+        }
+
+        textarea::placeholder { color: #475569; }
+
+        .results-grid { display: grid; gap: 15px; }
+
+        .font-item {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #334155;
+            cursor: pointer;
+        }
+
+        .font-item:hover {
+            border-color: var(--primary);
+            transform: translateY(-3px);
+            background: #243049;
+        }
+
+        .font-preview {
+            font-size: 1.3rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            padding-right: 10px;
+        }
+
+        .copy-badge {
+            background: var(--gradient);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        /* تنسيق مكان الإعلان ليظهر بشكل مدمج */
+        .ad-banner {
+            margin: 20px 0;
+            text-align: center;
+            border: 1px dashed #475569;
+            border-radius: 12px;
+            padding: 10px;
+            font-size: 0.7rem;
+            color: #475569;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <header>
+        <h1>FancyFonts.ai</h1>
+        <p>Elevate your Social Bio with Aesthetic Text</p>
+    </header>
+
+    <div class="ad-banner">ADVERTISEMENT SPONSOR</div>
+
+    <div class="input-wrapper">
+        <textarea id="mainInput" placeholder="Enter your text here..." oninput="generate()"></textarea>
+    </div>
+
+    <div id="results" class="results-grid">
+        </div>
+</div>
+
+<script>
+    // مكتبة تحويل الحروف المعقدة
+    const maps = {
+        script: {a:'𝓪',b:'𝓫',c:'𝓬',d:'𝓭',e:'𝓮',f:'𝓯',g:'𝓰',h:'𝓱',i:'𝓲',j:'𝓳',k:'𝓴',l:'𝓵',m:'𝓶',n:'𝓷',o:'𝓸',p:'𝓹',q:'𝓺',r:'𝓻',s:'𝓼',t:'𝓽',u:'𝓾',v:'𝓿',w:'𝔀',x:'𝔁',y:'𝔂',z:'𝔃'},
+        bold: {a:'𝐚',b:'𝐛',c:'𝐜',d:'𝐝',e:'𝐞',f:'𝐟',g:'𝐠',h:'𝐡',i:'𝐢',j:'𝐣',k:'𝐤',l:'𝐥',m:'𝐦',n:'𝐧',o:'𝐨',p:'𝐩',q:'𝐪',r:'𝐫',s:'𝐬',t:'𝐭',u:'𝐮',v:'𝐯',w:'𝐰',x:'𝐱',y:'𝐲',z:'𝐳'},
+        gothic: {a:'𝔞',b:'𝔟',c:'𝔠',d:'𝔡',e:'𝔢',f:'𝔣',g:'𝔤',h:'𝔥',i:'𝔦',j:'𝔧',k:'𝔨',l:'𝔩',m:'𝔪',n:'𝔫',o:'𝔬',p:'𝔭',q:'𝔮',r:'𝔯',s:'𝔰',t:'𝔱',u:'𝔲',v:'𝔳',w:'𝔴',x:'𝔵',y:'𝔶',z:'𝔷'}
+    };
+
+    function convert(text, map) {
+        return text.split('').map(char => map[char.toLowerCase()] || char).join('');
+    }
+
+    function generate() {
+        const val = document.getElementById('mainInput').value;
+        const res = document.getElementById('results');
+        res.innerHTML = '';
+
+        if (!val) return;
+
+        const styles = [
+            { name: 'Aesthetic Script', text: convert(val, maps.script) },
+            { name: 'Modern Bold', text: convert(val, maps.bold) },
+            { name: 'Royal Gothic', text: convert(val, maps.gothic) },
+            { name: 'Emoji Sparkle', text: `✨ ${val} ✨` },
+            { name: 'Vaporwave', text: val.split('').join(' ') },
+            { name: 'Cross Line', text: `⸸ ${val} ⸸` },
+            { name: 'Heart Style', text: `♥ ${val} ♥` },
+            { name: 'Bio Hack', text: `𓆩 ${val} 𓆪` }
+        ];
+
+        styles.forEach(s => {
+            const div = document.createElement('div');
+            div.className = 'font-item';
+            div.onclick = () => {
+                navigator.clipboard.writeText(s.text);
+                alert('Copied! 🚀');
+                // هنا نضع رابط Adsterra Direct Link
+                // window.open('رابطك_هنا', '_blank');
+            };
+            div.innerHTML = `
+                <div class="font-preview">${s.text}</div>
+                <div class="copy-badge">Copy</div>
+            `;
+            res.appendChild(div);
+        });
+    }
+</script>
+
+</body>
+</html>
